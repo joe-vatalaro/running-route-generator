@@ -1,3 +1,4 @@
+import json
 import secrets
 import time
 from contextlib import asynccontextmanager
@@ -12,7 +13,10 @@ from app.db import (
     connect,
     create_session,
     init_db,
+    list_searches,
     record_usage,
+    save_search,
+    search_for_token,
     searches_today,
     token_by_raw,
     token_for_session,
@@ -188,6 +192,54 @@ def routes(body: RouteRequest, request: Request) -> dict:
         result.ors_calls,
         **usage_tokens,
     )
+    payload = _route_payload(result, picks)
+    search_id = save_search(
+        app.state.db,
+        token["id"],
+        (body.text or "").strip() or "Saved search",
+        body.start.lat,
+        body.start.lon,
+        body.units,
+        json.dumps(payload),
+    )
+    return {"id": search_id, **payload}
+
+
+@app.get("/api/searches")
+def saved_searches(request: Request) -> dict:
+    token = _require_token(request)
+    return {
+        "searches": [
+            {
+                "id": row["id"],
+                "text": row["text"],
+                "created_at": row["created_at"],
+                "start": {"lat": row["start_lat"], "lon": row["start_lon"]},
+                "units": row["units"],
+            }
+            for row in list_searches(app.state.db, token["id"])
+        ]
+    }
+
+
+@app.get("/api/searches/{search_id}")
+def saved_search(search_id: int, request: Request) -> dict:
+    token = _require_token(request)
+    row = search_for_token(app.state.db, token["id"], search_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="That search is not saved.")
+    payload = json.loads(row["result_json"])
+    return {
+        "id": row["id"],
+        "text": row["text"],
+        "created_at": row["created_at"],
+        "start": {"lat": row["start_lat"], "lon": row["start_lon"]},
+        "units": row["units"],
+        **payload,
+    }
+
+
+def _route_payload(result, picks: list) -> dict:
     pick_by_id = {pick["id"]: pick for pick in picks}
     return {
         "routes": [

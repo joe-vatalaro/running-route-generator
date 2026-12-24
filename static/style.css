@@ -49,10 +49,53 @@ html, body {
   font-size: 11px;
 }
 
+#status-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
 #status, #notice {
   margin: 0 0 8px;
   color: var(--muted);
   font-size: 14px;
+}
+
+#status-row #status { margin: 0; }
+
+#history-toggle {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 14px;
+  padding: 0;
+}
+
+#history {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+#history button {
+  width: 100%;
+  text-align: left;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  font: inherit;
+}
+
+#history .when {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 #search-form, #address-form {
@@ -63,7 +106,9 @@ html, body {
 #address-form[hidden],
 #address-results[hidden],
 #notice[hidden],
-#cards[hidden] {
+#cards[hidden],
+#history[hidden],
+#history-toggle[hidden] {
   display: none;
 }
 

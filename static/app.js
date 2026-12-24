@@ -6,11 +6,14 @@ const cardsEl = document.getElementById("cards");
 const addressForm = document.getElementById("address-form");
 const addressEl = document.getElementById("address");
 const addressResults = document.getElementById("address-results");
+const historyToggle = document.getElementById("history-toggle");
+const historyEl = document.getElementById("history");
 
 let start = { lat: 40.7549, lon: -73.984 };
 let routes = [];
 let activeId = null;
 let marker = null;
+let savedSearches = [];
 
 const map = new maplibregl.Map({
   container: "map",
@@ -64,9 +67,14 @@ document.getElementById("search-form").onsubmit = async (event) => {
       return;
     }
     showResults(body);
+    await loadHistory();
   } catch (error) {
     showProblem("Could not find routes.");
   }
+};
+
+historyToggle.onclick = () => {
+  historyEl.hidden = !historyEl.hidden;
 };
 
 addressForm.onsubmit = async (event) => {
@@ -113,6 +121,44 @@ async function boot() {
   }
   const body = await me.json();
   statusEl.textContent = `${body.name}: ${body.searches_left} searches left today`;
+  await loadHistory();
+}
+
+async function loadHistory() {
+  const response = await fetch("/api/searches");
+  if (!response.ok) return;
+  const body = await response.json();
+  savedSearches = body.searches || [];
+  historyToggle.hidden = savedSearches.length === 0;
+  historyEl.innerHTML = "";
+  for (const search of savedSearches) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    const label = document.createElement("span");
+    label.textContent = search.text;
+    const when = document.createElement("span");
+    when.className = "when";
+    when.textContent = formatWhen(search.created_at);
+    button.appendChild(label);
+    button.appendChild(when);
+    button.onclick = () => openSavedSearch(search.id);
+    item.appendChild(button);
+    historyEl.appendChild(item);
+  }
+}
+
+async function openSavedSearch(searchId) {
+  const response = await fetch(`/api/searches/${searchId}`);
+  const body = await response.json();
+  if (!response.ok) {
+    showProblem(body.detail || "Could not open that search.");
+    return;
+  }
+  historyEl.hidden = true;
+  textEl.value = body.text || "";
+  if (body.start) setStart(body.start.lat, body.start.lon);
+  showResults(body);
 }
 
 function showResults(body) {
@@ -231,6 +277,12 @@ function formatDistance(metres) {
 function formatClimb(metres) {
   if (units === "mi") return `${Math.round(metres * 3.281)} ft climb`;
   return `${Math.round(metres)} m climb`;
+}
+
+function formatWhen(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
 function emptyCollection() {

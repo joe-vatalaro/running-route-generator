@@ -5,14 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Running routes</title>
   <link rel="stylesheet" href="/static/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/static/style.css?v=3">
+  <link rel="stylesheet" href="/static/style.css?v=4">
 </head>
 <body>
   <div id="map"></div>
   <button id="locate" type="button" title="Use my location">◎</button>
   <div id="panel">
-    <p id="status">Open the link you were sent.</p>
+    <div id="status-row">
+      <p id="status">Open the link you were sent.</p>
+      <button id="history-toggle" type="button" hidden>Recent</button>
+    </div>
     <p id="credit">Maps © OpenStreetMap, OpenFreeMap, openrouteservice</p>
+    <ul id="history" hidden></ul>
     <form id="address-form" hidden>
       <input id="address" type="text" placeholder="Start address" autocomplete="street-address">
     </form>
@@ -25,6 +29,6 @@
     </form>
   </div>
   <script src="/static/vendor/maplibre-gl.js"></script>
-  <script src="/static/app.js?v=6"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>

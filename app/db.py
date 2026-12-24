@@ -60,6 +60,19 @@ def _init_db(connection: sqlite3.Connection) -> None:
             payload_json TEXT NOT NULL,
             expires_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS searches (
+            id INTEGER PRIMARY KEY,
+            token_id INTEGER NOT NULL,
+            created_at TEXT NOT NULL,
+            text TEXT NOT NULL,
+            start_lat REAL NOT NULL,
+            start_lon REAL NOT NULL,
+            units TEXT NOT NULL,
+            result_json TEXT NOT NULL,
+            FOREIGN KEY(token_id) REFERENCES tokens(id)
+        );
+        CREATE INDEX IF NOT EXISTS searches_token_created
+            ON searches (token_id, created_at DESC);
         """
     )
     connection.commit()
@@ -188,6 +201,64 @@ def record_usage(
             ),
         )
         connection.commit()
+
+
+def save_search(
+    connection: sqlite3.Connection,
+    token_id: int,
+    text: str,
+    start_lat: float,
+    start_lon: float,
+    units: str,
+    result_json: str,
+    keep: int = 50,
+) -> int:
+    with _LOCK:
+        cursor = connection.execute(
+            """
+            INSERT INTO searches (token_id, created_at, text, start_lat, start_lon, units, result_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (token_id, utc_now().isoformat(), text, start_lat, start_lon, units, result_json),
+        )
+        search_id = int(cursor.lastrowid)
+        connection.execute(
+            """
+            DELETE FROM searches
+            WHERE token_id = ? AND id NOT IN (
+                SELECT id FROM searches WHERE token_id = ? ORDER BY id DESC LIMIT ?
+            )
+            """,
+            (token_id, token_id, keep),
+        )
+        connection.commit()
+        return search_id
+
+
+def list_searches(connection: sqlite3.Connection, token_id: int, limit: int = 20) -> list[sqlite3.Row]:
+    with _LOCK:
+        return connection.execute(
+            """
+            SELECT id, created_at, text, start_lat, start_lon, units
+            FROM searches
+            WHERE token_id = ?
+            ORDER BY id DESC
+            LIMIT ?
+            """,
+            (token_id, limit),
+        ).fetchall()
+
+
+def search_for_token(connection: sqlite3.Connection, token_id: int, search_id: int) -> sqlite3.Row | None:
+    with _LOCK:
+        return connection.execute(
+            """
+            SELECT id, created_at, text, start_lat, start_lon, units, result_json
+            FROM searches
+            WHERE id = ? AND token_id = ?
+            """,
+            (search_id, token_id),
+        ).fetchone()
 
 
 def cache_get(connection: sqlite3.Connection, key: str) -> str | None:
