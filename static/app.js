@@ -20,35 +20,6 @@ const map = new maplibregl.Map({
   attributionControl: true,
 });
 map.on("load", () => {
-  map.addSource("routes", { type: "geojson", data: emptyCollection() });
-  map.addLayer({
-    id: "routes-faint",
-    type: "line",
-    source: "routes",
-    filter: ["!=", ["get", "id"], ""],
-    paint: { "line-color": "#9a3412", "line-width": 3, "line-opacity": 0.25 },
-  });
-  map.addLayer({
-    id: "routes-active",
-    type: "line",
-    source: "routes",
-    filter: ["==", ["get", "id"], ""],
-    paint: { "line-color": "#c2410c", "line-width": 5 },
-  });
-  map.addLayer({
-    id: "routes-arrows",
-    type: "symbol",
-    source: "routes",
-    filter: ["==", ["get", "id"], ""],
-    layout: {
-      "symbol-placement": "line",
-      "symbol-spacing": 80,
-      "text-field": "▶",
-      "text-size": 12,
-      "text-keep-upright": false,
-    },
-    paint: { "text-color": "#7c2d12" },
-  });
   placeMarker();
   if (routes.length) {
     drawRoutes();
@@ -172,25 +143,57 @@ function selectRoute(id) {
   if (map.getLayer("routes-active")) {
     map.setFilter("routes-faint", ["!=", ["get", "id"], id]);
     map.setFilter("routes-active", ["==", ["get", "id"], id]);
-    map.setFilter("routes-arrows", ["==", ["get", "id"], id]);
+    map.setFilter("route-casing", ["==", ["get", "id"], id]);
   }
   const route = routes.find((item) => item.id === id);
   if (!route) return;
   const bounds = new maplibregl.LngLatBounds();
-  for (const point of route.path.coordinates) bounds.extend([point[0], point[1]]);
-  map.fitBounds(bounds, { padding: { top: 40, bottom: 220, left: 30, right: 30 } });
+  for (const point of route.path.coordinates) {
+    bounds.extend([point[0], point[1]]);
+  }
+  if (!bounds.isEmpty()) {
+    map.fitBounds(bounds, { padding: { top: 40, bottom: 220, left: 30, right: 30 }, maxZoom: 15 });
+  }
 }
 
 function drawRoutes() {
-  const source = map.getSource("routes");
-  if (!source) return;
-  source.setData({
+  if (!map.isStyleLoaded()) {
+    map.once("load", drawRoutes);
+    return;
+  }
+  const data = {
     type: "FeatureCollection",
     features: routes.map((route) => ({
       type: "Feature",
-      properties: { id: route.id },
-      geometry: { type: "LineString", coordinates: route.path.coordinates.map((point) => [point[0], point[1]]) },
+      properties: { id: String(route.id) },
+      geometry: {
+        type: "LineString",
+        coordinates: route.path.coordinates.map((point) => [Number(point[0]), Number(point[1])]),
+      },
     })),
+  };
+  for (const layerId of ["routes-active", "route-casing", "routes-faint"]) {
+    if (map.getLayer(layerId)) map.removeLayer(layerId);
+  }
+  if (map.getSource("routes")) map.removeSource("routes");
+  map.addSource("routes", { type: "geojson", data });
+  map.addLayer({
+    id: "routes-faint",
+    type: "line",
+    source: "routes",
+    paint: { "line-color": "#9a3412", "line-width": 4, "line-opacity": 0.35 },
+  });
+  map.addLayer({
+    id: "route-casing",
+    type: "line",
+    source: "routes",
+    paint: { "line-color": "#ffffff", "line-width": 9 },
+  });
+  map.addLayer({
+    id: "routes-active",
+    type: "line",
+    source: "routes",
+    paint: { "line-color": "#c2410c", "line-width": 6 },
   });
 }
 
