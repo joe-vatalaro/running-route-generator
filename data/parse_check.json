@@ -1,0 +1,453 @@
+{
+  "passed": 23,
+  "rows": [
+    {
+      "text": "2 mile run that ends where I started, few hills",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 3218.688,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "avoid",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "5k loop",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 5000.0,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "30 minute run",
+      "ok": false,
+      "detail": "1 validation error for RouteSpec\nbusy_roads\n  Input should be 'any', 'avoid' or 'avoid_strong' [type=literal_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+      "spec": null
+    },
+    {
+      "text": "out and back 4 miles",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 6437.376,
+        "shape": "out_and_back",
+        "destination": null,
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "run to Bryant Park",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 5000.0,
+        "shape": "point_to_point",
+        "destination": "Bryant Park",
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Using a default 5 km",
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "3 miles, no busy roads",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 4828.032,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": []
+      }
+    },
+    {
+      "text": "I want hills, 6 km",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 6000.0,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "seek",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Using a loop",
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "easy flat 2 miles please",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 3218.688,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "avoid",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "trail run 8k on soft surface",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 8000.0,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "soft",
+        "surface_weight": 1,
+        "assumptions": [
+          "Using a loop",
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "paved 5 miles",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 8046.72,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "paved",
+        "surface_weight": 1,
+        "assumptions": [
+          "Using a loop",
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "loop around the park, 2 miles, quiet streets",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 3218.688,
+        "shape": "loop",
+        "destination": null,
+        "via": [
+          "the park"
+        ],
+        "hills": "any",
+        "busy_roads": "avoid_strong",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": []
+      }
+    },
+    {
+      "text": "10k",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 10000.0,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Using a loop",
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "one mile out and back",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 1609.344,
+        "shape": "out_and_back",
+        "destination": null,
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "run to the river and back, 3 miles",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 4828.032,
+        "shape": "out_and_back",
+        "destination": "river",
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "45 min, stay off main roads, few hills",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 7242.048000000001,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "avoid",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Converted minutes at 10 minutes per mile",
+          "Using a loop"
+        ]
+      }
+    },
+    {
+      "text": "half marathon training, 8 miles, hilly",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 12874.752,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "seek",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Using a loop",
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "just a short jog",
+      "ok": false,
+      "detail": "distance 3219 != 5000",
+      "spec": {
+        "distance_m": 3218.688,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "2 miles via the cafe",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 3218.688,
+        "shape": "loop",
+        "destination": null,
+        "via": [
+          "cafe"
+        ],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Using a loop",
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "go to Central Park and finish there, about 3 miles",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 4828.032,
+        "shape": "point_to_point",
+        "destination": "Central Park",
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "4 kilometres, avoid hills completely",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 4000.0,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "avoid_strong",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Using a loop",
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "back where I started, 2.5 miles",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 4023.36,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "there and back 5k",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 5000.0,
+        "shape": "out_and_back",
+        "destination": null,
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "quiet 3 mile loop, paved",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 4828.032,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid_strong",
+        "surface": "paved",
+        "surface_weight": 1,
+        "assumptions": []
+      }
+    },
+    {
+      "text": "I have 20 minutes",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 3218.688,
+        "shape": "loop",
+        "destination": null,
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Converted minutes at 10 minutes per mile",
+          "Using a loop",
+          "Avoiding busy roads by default"
+        ]
+      }
+    },
+    {
+      "text": "run 7 km ending at the station",
+      "ok": true,
+      "detail": "ok",
+      "spec": {
+        "distance_m": 7000.0,
+        "shape": "point_to_point",
+        "destination": "station",
+        "via": [],
+        "hills": "any",
+        "busy_roads": "avoid",
+        "surface": "any",
+        "surface_weight": 0,
+        "assumptions": [
+          "Avoiding busy roads by default"
+        ]
+      }
+    }
+  ],
+  "cost_usd": 0.0054515
+}

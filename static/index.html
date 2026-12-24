@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Running routes</title>
+  <link rel="stylesheet" href="/static/vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body>
+  <div id="map"></div>
+  <button id="locate" type="button" title="Use my location">◎</button>
+  <div id="panel">
+    <p id="status">Open the link you were sent.</p>
+    <p id="credit">Maps © OpenStreetMap, OpenFreeMap, openrouteservice</p>
+    <form id="address-form" hidden>
+      <input id="address" type="text" placeholder="Start address" autocomplete="street-address">
+    </form>
+    <ul id="address-results" hidden></ul>
+    <p id="notice" hidden></p>
+    <div id="cards" hidden></div>
+    <form id="search-form">
+      <input id="text" type="text" placeholder="2 miles, back where I started, few hills" autocomplete="off">
+      <button id="go" type="submit">Go</button>
+    </form>
+  </div>
+  <script src="/static/vendor/maplibre-gl.js"></script>
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>
