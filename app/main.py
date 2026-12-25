@@ -122,15 +122,15 @@ def me(request: Request) -> dict:
 
 
 @app.get("/api/geocode")
-def geocode(q: str, request: Request) -> dict:
+def geocode(q: str, request: Request, lat: float | None = None, lon: float | None = None) -> dict:
     _require_token(request)
     try:
-        places = app.state.geocoder.search(q, limit=5)
+        places = app.state.geocoder.search(q, lat=lat, lon=lon, limit=5)
     except GeocodeError:
         raise HTTPException(status_code=502, detail="Address lookup is unavailable right now.")
     return {
         "places": [
-            {"name": place.name, "lat": place.lat, "lon": place.lon}
+            {"name": place.name, "detail": place.detail, "lat": place.lat, "lon": place.lon}
             for place in places
         ]
     }

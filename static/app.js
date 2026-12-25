@@ -6,6 +6,8 @@ const cardsEl = document.getElementById("cards");
 const addressForm = document.getElementById("address-form");
 const addressEl = document.getElementById("address");
 const addressResults = document.getElementById("address-results");
+const addressToggle = document.getElementById("address-toggle");
+const addressStatus = document.getElementById("address-status");
 const historyToggle = document.getElementById("history-toggle");
 const historyEl = document.getElementById("history");
 
@@ -14,6 +16,8 @@ let routes = [];
 let activeId = null;
 let marker = null;
 let savedSearches = [];
+let addressTimer = null;
+let addressSearchId = 0;
 
 const map = new maplibregl.Map({
   container: "map",
@@ -30,22 +34,21 @@ map.on("load", () => {
   }
 });
 
-map.on("click", () => {
-  addressForm.hidden = false;
-  addressEl.focus();
-});
+addressToggle.onclick = () => {
+  if (addressForm.hidden) openAddressSearch();
+  else closeAddressSearch();
+};
 
 document.getElementById("locate").onclick = () => {
+  closeAddressSearch();
   if (!navigator.geolocation) {
-    addressForm.hidden = false;
+    openAddressSearch();
     return;
   }
   navigator.geolocation.getCurrentPosition(
     (position) => setStart(position.coords.latitude, position.coords.longitude),
-    () => {
-      addressForm.hidden = false;
-      addressEl.focus();
-    }
+    () => openAddressSearch(),
+    { enableHighAccuracy: true, timeout: 8000 }
   );
 };
 
@@ -77,28 +80,67 @@ historyToggle.onclick = () => {
   historyEl.hidden = !historyEl.hidden;
 };
 
-addressForm.onsubmit = async (event) => {
+addressEl.oninput = () => {
+  clearTimeout(addressTimer);
+  addressTimer = setTimeout(() => {
+    if (addressEl.value.trim().length >= 3) searchAddress();
+  }, 300);
+};
+
+addressForm.onsubmit = (event) => {
   event.preventDefault();
+  searchAddress();
+};
+
+async function searchAddress() {
   const query = addressEl.value.trim();
   if (!query) return;
-  const response = await fetch(`/api/geocode?q=${encodeURIComponent(query)}`);
-  const body = await response.json();
-  addressResults.hidden = false;
+  const searchId = ++addressSearchId;
+  addressStatus.hidden = false;
+  addressStatus.textContent = "Looking up address…";
+  addressResults.hidden = true;
   addressResults.innerHTML = "";
-  for (const place of body.places || []) {
-    const item = document.createElement("li");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = place.name;
-    button.onclick = () => {
-      setStart(place.lat, place.lon);
-      addressResults.hidden = true;
-      addressForm.hidden = true;
-    };
-    item.appendChild(button);
-    addressResults.appendChild(item);
+  try {
+    const params = new URLSearchParams({ q: query, lat: String(start.lat), lon: String(start.lon) });
+    const response = await fetch(`/api/geocode?${params}`);
+    const body = await response.json();
+    if (searchId !== addressSearchId) return;
+    if (!response.ok) {
+      addressStatus.textContent = body.detail || "Address lookup is unavailable right now.";
+      return;
+    }
+    const places = body.places || [];
+    if (!places.length) {
+      addressStatus.textContent = "No matching address found.";
+      return;
+    }
+    addressStatus.hidden = true;
+    addressResults.hidden = false;
+    for (const place of places) {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      const title = document.createElement("span");
+      title.textContent = place.name;
+      button.appendChild(title);
+      if (place.detail) {
+        const detail = document.createElement("span");
+        detail.className = "detail";
+        detail.textContent = place.detail;
+        button.appendChild(detail);
+      }
+      button.onclick = () => {
+        setStart(place.lat, place.lon);
+        closeAddressSearch();
+      };
+      item.appendChild(button);
+      addressResults.appendChild(item);
+    }
+  } catch (error) {
+    if (searchId !== addressSearchId) return;
+    addressStatus.textContent = "Address lookup is unavailable right now.";
   }
-};
+}
 
 async function boot() {
   const hashToken = new URLSearchParams(location.hash.slice(1)).get("t");
@@ -260,9 +302,23 @@ function placeMarker() {
   });
   marker.getElement().addEventListener("click", (event) => {
     event.stopPropagation();
-    addressForm.hidden = false;
-    addressEl.focus();
+    openAddressSearch();
   });
+}
+
+function openAddressSearch() {
+  addressForm.hidden = false;
+  addressToggle.classList.add("active");
+  addressEl.focus();
+}
+
+function closeAddressSearch() {
+  clearTimeout(addressTimer);
+  addressSearchId += 1;
+  addressForm.hidden = true;
+  addressResults.hidden = true;
+  addressStatus.hidden = true;
+  addressToggle.classList.remove("active");
 }
 
 function showProblem(message) {

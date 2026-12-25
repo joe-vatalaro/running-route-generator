@@ -18,18 +18,61 @@ html, body {
 
 #map { position: absolute; inset: 0; }
 
-#locate {
+#start-controls {
   position: absolute;
-  top: 12px;
+  top: calc(12px + env(safe-area-inset-top));
   right: 12px;
   z-index: 2;
-  width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  width: min(280px, calc(100vw - 24px));
+}
+
+#start-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+#locate, #address-toggle {
   height: 44px;
   border: 0;
-  border-radius: 22px;
   background: var(--panel);
   box-shadow: 0 1px 6px rgba(0,0,0,.2);
+  font: inherit;
+}
+
+#locate {
+  width: 44px;
+  border-radius: 22px;
   font-size: 20px;
+}
+
+#address-toggle {
+  padding: 0 14px;
+  border-radius: 22px;
+}
+
+#address-toggle.active {
+  background: #fff7ed;
+  color: var(--accent);
+}
+
+#address-form, #address-results, #address-status {
+  width: 100%;
+  background: var(--panel);
+  box-shadow: 0 1px 6px rgba(0,0,0,.2);
+  border-radius: 12px;
+}
+
+#address-form { padding: 8px; }
+
+#address-status {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 #panel {
@@ -105,6 +148,7 @@ html, body {
 
 #address-form[hidden],
 #address-results[hidden],
+#address-status[hidden],
 #notice[hidden],
 #cards[hidden],
 #history[hidden],
@@ -121,7 +165,11 @@ html, body {
   font: inherit;
 }
 
-#go {
+#address {
+  padding: 10px 12px;
+}
+
+#go, #address-go {
   padding: 12px 16px;
   border: 0;
   border-radius: 10px;
@@ -130,19 +178,29 @@ html, body {
   font: inherit;
 }
 
+#address-go { padding: 10px 12px; }
+
 #address-results {
   list-style: none;
-  margin: 0 0 8px;
-  padding: 0;
+  margin: 0;
+  padding: 4px 0;
+  max-height: min(180px, 36vh);
+  overflow-y: auto;
 }
 
 #address-results button {
   width: 100%;
   text-align: left;
-  padding: 8px 0;
+  padding: 10px 12px;
   border: 0;
   background: none;
   font: inherit;
+}
+
+#address-results .detail {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 #cards {

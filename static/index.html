@@ -5,11 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Running routes</title>
   <link rel="stylesheet" href="/static/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/static/style.css?v=4">
+  <link rel="stylesheet" href="/static/style.css?v=6">
 </head>
 <body>
   <div id="map"></div>
-  <button id="locate" type="button" title="Use my location">◎</button>
+  <div id="start-controls">
+    <div id="start-buttons">
+      <button id="locate" type="button" title="Use current location" aria-label="Use current location">◎</button>
+      <button id="address-toggle" type="button" title="Start address" aria-label="Start address">Address</button>
+    </div>
+    <form id="address-form" hidden>
+      <input id="address" type="text" placeholder="Street address or place" autocomplete="street-address">
+      <button id="address-go" type="submit">Find</button>
+    </form>
+    <p id="address-status" hidden></p>
+    <ul id="address-results" hidden></ul>
+  </div>
   <div id="panel">
     <div id="status-row">
       <p id="status">Open the link you were sent.</p>
@@ -17,10 +28,6 @@
     </div>
     <p id="credit">Maps © OpenStreetMap, OpenFreeMap, openrouteservice</p>
     <ul id="history" hidden></ul>
-    <form id="address-form" hidden>
-      <input id="address" type="text" placeholder="Start address" autocomplete="street-address">
-    </form>
-    <ul id="address-results" hidden></ul>
     <p id="notice" hidden></p>
     <div id="cards" hidden></div>
     <form id="search-form">
@@ -29,6 +36,6 @@
     </form>
   </div>
   <script src="/static/vendor/maplibre-gl.js"></script>
-  <script src="/static/app.js?v=7"></script>
+  <script src="/static/app.js?v=10"></script>
 </body>
 </html>

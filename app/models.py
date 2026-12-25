@@ -44,6 +44,7 @@ class Place(BaseModel):
     name: str
     lat: float
     lon: float
+    detail: str | None = None
     city: str | None = None
     region: str | None = None
     country: str | None = None
