@@ -1,22 +1,37 @@
 # Running route generator
 
-Private route search. Milestones 2 and 3 add the route engine, API, tokens and storage.
+A private web app that turns a request like “2 miles, back where I started, few hills” into a few running routes on a map.
+
+## Setup
 
 ```bash
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m app.tokens create "Mom"
+```
+
+Create a `.env` file with:
+
+```bash
+ORS_API_KEY=your-openrouteservice-key
+ANTHROPIC_API_KEY=your-anthropic-key
+```
+
+## Run
+
+```bash
+.venv/bin/python -m app.tokens create "Your name"
 .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Put `ORS_API_KEY` in `.env`. Routing uses `https://api.heigit.org/openrouteservice/v2/directions`. Address search uses Photon at `https://api.heigit.org/photon/v1`.
+Open the link printed by the token command. Each person gets their own link.
 
-Command-line engine:
+## Use
+
+Set a start point with current location or an address, then describe the run. The app returns a few routes to compare on the map. Recent searches are saved for each person.
+
+To list or revoke access:
 
 ```bash
-.venv/bin/python -m app.engine --lat 40.7549 --lon -73.9840 --spec '{"distance_m":3219,"shape":"loop"}'
+.venv/bin/python -m app.tokens list
+.venv/bin/python -m app.tokens revoke "Your name"
 ```
-
-`POST /api/routes` accepts either a `text` request or a hand-written `spec`.
-The agent uses Claude Haiku 5.5 to parse the text and pick three routes.
-Open the printed link to use the map page.
